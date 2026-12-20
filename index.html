@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>هدية لك</title>
+<meta name="claude:search" content="Animated ASCII-art gift card for phones. A starry night shows a wrapped gift box; tap it and the lid pops open, sparks fly, a glowing heart forms, a custom name appears, and fireworks go off. Like a digital greeting card or surprise gift animation. Add #NAME to the link to change the text.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#020205;overflow:hidden;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%}
+#h{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;color:#ffd9a0;font:600 18px system-ui,sans-serif;pointer-events:none;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.4}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="h">اضغط على الهدية 🎁</div>
+<script>
+const cv=document.getElementById('c'),X=cv.getContext('2d'),hint=document.getElementById('h');
+let seed=7;
+const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ez=t=>{t=cl(t);return t*t*(3-2*t)};
+const mx=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k],sc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
+const ramp=s=>{const o=[];for(let i=0;i<64;i++){const v=i/63;for(let k=0;k<s.length-1;k++){if(v<=s[k+1][0]){o.push(mx(s[k][1],s[k+1][1],(v-s[k][0])/(s[k+1][0]-s[k][0])));break}}}return o};
+const GOLD=ramp([[0,[.35,.08,0]],[.35,[.95,.45,.05]],[.7,[1,.85,.35]],[1,[1,1,.9]]]);
+const PINK=ramp([[0,[.18,0,.05]],[.3,[.55,.04,.2]],[.6,[.9,.18,.4]],[.85,[1,.5,.65]],[1,[1,.85,.9]]]);
+const RCH='-=+*#%&@8',PP='#%&@8',PAL=[[1,.35,.45],[1,.8,.3],[.4,.8,1],[.8,.5,1],[.5,1,.6]];
+let NAME='FOR EVERYONE';
+try{NAME=decodeURIComponent(location.hash.slice(1)||'FOR EVERYONE')}catch(e){}
+NAME=NAME.toUpperCase().slice(0,14);
+const G={A:'.#.|#.#|###|#.#|#.#',B:'##.|#.#|##.|#.#|##.',C:'.##|#..|#..|#..|.##',D:'##.|#.#|#.#|#.#|##.',E:'###|#..|##.|#..|###',F:'###|#..|##.|#..|#..',G:'.##|#..|#.#|#.#|.##',H:'#.#|#.#|###|#.#|#.#',I:'###|.#.|.#.|.#.|###',J:'..#|..#|..#|#.#|.#.',K:'#.#|#.#|##.|#.#|#.#',L:'#..|#..|#..|#..|###',M:'#.#|###|###|#.#|#.#',N:'##.|#.#|#.#|#.#|#.#',O:'###|#.#|#.#|#.#|###',P:'##.|#.#|##.|#..|#..',Q:'###|#.#|#.#|###|..#',R:'##.|#.#|##.|#.#|#.#',S:'.##|#..|.#.|..#|##.',T:'###|.#.|.#.|.#.|.#.',U:'#.#|#.#|#.#|#.#|###',V:'#.#|#.#|#.#|#.#|.#.',W:'#.#|#.#|###|###|#.#',X:'#.#|#.#|.#.|#.#|#.#',Y:'#.#|#.#|.#.|.#.|.#.',Z:'###|..#|.#.|#..|###',0:'###|#.#|#.#|#.#|###',1:'.#.|##.|.#.|.#.|###',2:'##.|..#|.#.|#..|###',3:'##.|..#|.#.|..#|##.',4:'#.#|#.#|###|..#|..#',5:'###|#..|##.|..#|##.',6:'.##|#..|###|#.#|###',7:'###|..#|.#.|.#.|.#.',8:'###|#.#|###|#.#|###',9:'###|#.#|###|..#|##.','!':'.#.|.#.|.#.|...|.#.','^':'#.#|###|###|.#.|...'};
+const COLS=56;
+let W,H,CW,CH,ROWS,U,S,CX,OX,OY,BT,LT;
+let STARS,BODY,LID,BOW,BEAM,HEARTC,RP,HALO,TC;
+const parts=[],rockets=[];
+let tapT=null,tapX=0,tapY=0,burst=false,nfw=1.75,t0=performance.now()/1000;
+
+function build(){
+  const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0);
+  CW=W/COLS;CH=CW*2;ROWS=Math.floor(H/CH);H=ROWS*CH;U=Math.min(W*1.5,H);S=U/640;CX=W/2;seed=7;
+  const BL=CX-.17*U,BR=CX+.17*U,BB=.88*H,LL=CX-.205*U,LR=CX+.205*U,LB=.68*H,RB=.036*U;
+  BT=.68*H;LT=.60*H;OX=CX;OY=BT;
+  const GC=[.96,.78,.26],RD=[.72,.08,.14],RL=[.88,.14,.22];
+  const bow=(x,y)=>{const kx=(x-CX)/(.028*U),ky=(y-LT+.005*U)/(.03*U);if(kx*kx+ky*ky<=1)return 2;
+    for(const g of[-1,1]){const q=((x-CX-g*.07*U)/(.07*U))**2+((y-LT+.03*U)/(.05*U))**2;if(q>=.3&&q<=1)return 1}return 0};
+  BODY=[];LID=[];BOW=[];BEAM=[];STARS=[];
+  for(let r=0;r<ROWS;r++){const y=(r+.5)*CH;for(let c=0;c<COLS;c++){
+    const x=(c+.5)*CW,a=R(),b=R(),w=bow(x,y);
+    if(w){BOW.push([r,c,w==2?'@':a>.5?'#':'%',sc(GC,(.85+.25*a)*(w==2?1.15:1)),x,y])}
+    else if(x>=LL&&x<=LR&&y>=LT&&y<=LB){const u=(x-LL)/(LR-LL),k=(1.1-.35*u)*(.92+.16*b);
+      LID.push(Math.abs(x-CX)<RB?[r,c,'#',sc(GC,k),x,y]:y>LB-.7*CH?[r,c,'=',sc(RD,.55*k),x,y]:[r,c,PP[a*5|0],sc(RL,k),x,y])}
+    else if(x>=BL&&x<=BR&&y>=BT&&y<=BB){const u=(x-BL)/(BR-BL),v=(y-BT)/(BB-BT),k=(1.12-.42*u)*(1-.18*v)*(.92+.16*b);
+      BODY.push(Math.abs(x-CX)<RB||Math.abs(y-(BT+BB)/2)<.022*U?[r,c,a>.5?'#':'%',sc(GC,k),x,y]:
+        x<BL+1.2*CW||x>BR-1.2*CW||y>BB-.8*CH?[r,c,'=',sc(RD,.5*k),x,y]:b>.95?[r,c,'*',[1,.62,.72],x,y]:[r,c,PP[a*5|0],sc(RD,k),x,y])}
+    if(y<BT-.02*U&&y>.28*H){const hf=.03*U+(BT-y)*.28;if(Math.abs(x-CX)<hf)BEAM.push([r,c,a,Math.abs(x-CX)/hf,(BT-y)/(.4*H)])}
+    if(R()<.035)STARS.push([r,c,R()*6.28,.8+R()*2.4]);
+  }}
+  // heart
+  const HR=.165*U,HCY=.37*H;
+  const hf=(hx,hy,s)=>{const x=hx/s,y=(hy-.3)/s+.3,ax=Math.abs(x);return ax>1?1:Math.abs(y-Math.pow(ax,2/3))-Math.sqrt(1-ax*ax)};
+  const hst=(hx,hy,hs)=>{let lo=.02,hi=1;for(let i=0;i<10;i++){const m=(lo+hi)/2;if(hf(hx,hy,m)<=0)hi=m;else lo=m}
+    if((hx+.55)**2+(hy-1.05)**2<.035)return['*',[1,.88,.93]];
+    let I=.34+.34*(1-hi)**.8+.28*cl(.5-.3*hx+.28*(hy-.3));if(hi>.93)I*=.62;else if(hi>.84)I+=.08;I=cl(I*(.94+.12*hs));
+    return[RCH[I*(RCH.length-.01)|0],PINK[I*63|0]]};
+  const M=new Map();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=(c+.5)*CW,y=(r+.5)*CH,hx=(x-CX)/HR,hy=(HCY-y)/HR;
+    if(hx>-1.2&&hx<1.2&&hy>-1.2&&hy<1.8&&hf(hx,hy,1)<=0)M.set(r*1000+c,[hx,hy,x,y,r,c])}
+  let y0=1e9,y1=-1e9;for(const v of M.values()){y0=Math.min(y0,v[3]);y1=Math.max(y1,v[3])}
+  HEARTC=[];RP=[];
+  for(const [,v] of M){const [hx,hy,x,y,r,c]=v,hs=R(),[ch,col]=hst(hx,hy,hs);
+    const ed=!M.has((r+1)*1000+c)||!M.has((r-1)*1000+c)||!M.has(r*1000+c+1)||!M.has(r*1000+c-1);
+    const tk=.65+cl((y1-y)/(y1-y0))*2.6+R()*.35;HEARTC.push([r,c,ch,col,tk,x,y,ed,hs]);
+    const sx=OX+(R()-.5)*.1*U,sy=OY,dx=x-sx,dy=y-sy,dd=Math.hypot(dx,dy)+1e-6;
+    RP.push([Math.max(.05,tk-(.8+R()*.7)),tk,sx,sy,x,y,-dy/dd,dx/dd,(R()-.5)*.24*dd,(.04+R()*.08)*H,R()*6.28]);}
+  const dist=new Map();
+  for(const [,v] of M)for(let dr=-4;dr<=4;dr++)for(let dc=-8;dc<=8;dc++){const r=v[4]+dr,c=v[5]+dc,k=r*1000+c;
+    if(M.has(k)||r<0||r>=ROWS||c<0||c>=COLS)continue;const d=Math.hypot(dc*.5,dr);if(d<(dist.get(k)??99))dist.set(k,d)}
+  HALO=[];for(const [k,d] of dist)if(d>=1.3&&d<=4.2)HALO.push([k/1000|0,k%1000,d]);
+  // text
+  const n=NAME.length,PW=4*n-1,SX=2*PW<=COLS*.96?2:1,TC0=Math.floor((COLS-PW*SX)/2),TR0=ROWS-8,L=new Map(),Sh=[];
+  [...NAME].forEach((chh,li)=>{const g=(G[chh]||'...|...|...|...|...').split('|'),tr=3.25+li*.14;
+    for(let py=0;py<5;py++)for(let px=0;px<3;px++)if(g[py][px]=='#')for(let dx=0;dx<SX;dx++){
+      const c=TC0+(li*4+px)*SX+dx,r=TR0+py;if(c>=0&&c<COLS)L.set(r*1000+c,['@',mx([1,.97,.75],[1,.62,.28],py/4),tr+R()*.06])}});
+  for(const [k,v] of L){const q=k+1001;if(!L.has(q)&&(k%1000)+1<COLS&&(k/1000|0)+1<ROWS)Sh.push([q/1000|0,q%1000,'%',[.3,.06,.12],v[2]])}
+  TC=[...Sh,...[...L].map(([k,v])=>[k/1000|0,k%1000,v[0],v[1],v[2]])];
+}
+const fpos=(f,s)=>{const e=s*s*(3-2*s),sn=Math.sin(Math.PI*s);
+  return[f[2]+(f[4]-f[2])*e+f[6]*f[8]*sn+3*S*Math.sin(s*13+f[10])*(1-s),f[3]+(f[5]-f[3])*e+f[7]*f[8]*sn-f[9]*sn]};
+function explode(x,y,col){
+  if(Math.random()<.3){for(let i=0;i<70;i++){const a=i/70*6.2832,k=.95+Math.random()*.1,sp=9*S*k;
+    parts.push([x,y,16*Math.sin(a)**3*sp,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*sp,0,1.2+Math.random()*.4,55*S,1.5,[1,.38,.58]])}}
+  else for(let i=0,n=60+Math.random()*30|0;i<n;i++){const a=Math.random()*6.2832,sp=(80+Math.random()*180)*S;
+    parts.push([x,y,Math.cos(a)*sp,Math.sin(a)*sp,0,.9+Math.random()*.7,70*S,1.5,col])}}
+
+function frame(t,dt){
+  const g=new Array(ROWS*COLS),set=(r,c,ch,col)=>{if(r>=0&&r<ROWS&&c>=0&&c<COLS)g[r*COLS+c]=[ch,col]};
+  const q=tapT===null?-9:t-tapT,o=tapT===null?-9:t-tapT-.5;
+  const pin=ez(t/1.2);
+  for(const[r,c,ph,sp]of STARS){const b=(.5+.5*Math.sin(t*sp+ph))**2;set(r,c,b>.8?'*':b>.45?'+':'.',sc([.62,.74,1],pin*(.25+.75*b)*.75))}
+  const bk=ez(o/.3)*(1-ez((o-2.95)/.9));
+  if(bk>.02){const fl=.8+.2*Math.sin(t*14);for(const[r,c,hs,ed,rel]of BEAM){const I=bk*fl*(1-rel)**1.3*(1-.65*ed)*(.8+.4*hs);
+    if(I>.07)set(r,c,'.:-=+'[Math.min(4,I*5.5|0)],GOLD[cl(.2+.8*I)*63|0])}}
+  // box
+  const bin=ez((t-.3)/1.3),ba=bin*(1-ez((o-.9)/1.2));
+  if(ba>.01){const slide=(1-bin)*.1*H;let shx=0,shy=0;
+    if(q>=0&&q<.5){const a=q/.5*3*S;shx=Math.sin(t*70)*a;shy=Math.sin(t*57+1)*a*.6}
+    for(const[r,c,ch0,col0,x,y]of BODY){let ch=ch0,col=col0;if(o>=0&&y<BT+.03*U){ch='=';col=GOLD[(.6+.35*Math.sin(t*9+x*.05))*63|0]}
+      set(Math.floor((y+slide+shy)/CH),Math.floor((x+shx)/CW),ch,sc(col,ba))}
+    const a2=ez(o/.5),ldx=o<0?0:.1*U*ez(o/1.2),ldy=o<0?0:-.3*H*a2,la=(o<0?1:1-ez((o-.5)/.9))*ba;
+    const glow=tapT===null?.25+.2*Math.sin(t*4):q<.5?.6*(1-q/.5):0;
+    if(la>.01)for(const[lst,gl]of[[LID,0],[BOW,glow]])for(const[r,c,ch,col,x,y]of lst)
+      set(Math.floor((y+slide+shy+ldy)/CH),Math.floor((x+shx+ldx)/CW),ch,sc(mx(col,[1,1,.9],gl),la))}
+  if(o>=0&&!burst){burst=true;for(let i=0;i<200;i++){const a=(-165+Math.random()*150)*Math.PI/180,sp=(150+Math.random()*410)*S;
+    parts.push([OX,OY,Math.cos(a)*sp,Math.sin(a)*sp,0,.7+Math.random(),380*S,1.2,[[1,.75,.25],[1,.4,.6],[1,.95,.85]][Math.random()*3|0]])}}
+  // fireworks
+  if(o>=1.75&&t>=nfw){nfw=t+.5+Math.random()*.8;const ty=(.1+Math.random()*.35)*H;
+    rockets.push([(.08+Math.random()*.84)*W,H,(Math.random()-.5)*.1*W,-(H-ty)/.9,ty,PAL[Math.random()*5|0]])}
+  for(let i=rockets.length-1;i>=0;i--){const e=rockets[i];e[0]+=e[2]*dt;e[1]+=e[3]*dt;
+    if(e[1]<=e[4]){explode(e[0],e[1],e[5]);rockets.splice(i,1);continue}
+    parts.push([e[0],e[1],(Math.random()-.5)*16*S,(10+Math.random()*30)*S,0,.25+Math.random()*.25,60*S,1,[1,.8,.4]]);
+    set(Math.floor(e[1]/CH),Math.floor(e[0]/CW),'^',[1,.95,.8])}
+  // heart glow
+  const gt=ez((o-1.15)/2),pulse=o>3.75?.5+.5*Math.sin((o-3.75)*4.4):.5;
+  if(gt>.01)for(const[r,c,d]of HALO){const I=(1-d/4.2)**1.6*gt*(.7+.3*pulse);if(I>.07)set(r,c,'.:-=+'[Math.min(4,I*6|0)],PINK[cl(.25+.6*I)*63|0])}
+  if(o>3.75&&HEARTC.length)for(let i=0,n=5*dt+Math.random()|0;i<n;i++){const e=HEARTC[Math.random()*HEARTC.length|0];
+    parts.push([e[5],e[6],(Math.random()-.5)*24*S,-(25+Math.random()*45)*S,0,1+Math.random(),-6*S,.5,[1,.6,.75]])}
+  if(parts.length>1600)parts.splice(0,parts.length-1600);
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p[4]+=dt;if(p[4]>=p[5]){parts.splice(i,1);continue}
+    p[2]*=1-p[7]*dt;p[3]+=p[6]*dt;p[0]+=p[2]*dt;p[1]+=p[3]*dt;const k=1-p[4]/p[5];
+    let c0=mx(sc(p[8],.25),p[8],k**.6);if(k>.7)c0=mx(c0,[1,1,.95],(k-.7)*1.3);
+    set(Math.floor(p[1]/CH),Math.floor(p[0]/CW),k>.55?'*':k>.3?'+':'.',c0)}
+  if(o>0){const bf=o>3.75?.88+.2*pulse:1;
+    for(const[r,c,ch0,col0,tk,x,y,ed,hs]of HEARTC){if(o<tk)continue;let ch=ch0,col=col0;const heat=1-(o-tk)*1.8;
+      if(heat>0){const hh=heat**1.4;col=mx(col,GOLD[cl(.35+.65*hh)*63|0],cl(hh*1.15));if(hh>.5)ch='@'}
+      else{col=sc(col,bf);if(ed&&gt>.01)col=mx(col,[1,.75,.85],.35*gt*pulse);if(hs>.93&&Math.sin(t*3+hs*40)>.85){ch='*';col=[1,.92,.96]}}
+      set(r,c,ch,col)}
+    for(const f of RP){if(o<f[0]||o>=f[1])continue;const s=(o-f[0])/(f[1]-f[0]);
+      for(const[lag,chh,dim]of[[0,'*',1],[.06,'+',.8],[.12,'.',.6]]){const ss=s-lag;if(ss<0)break;const[x,y]=fpos(f,ss);
+        set(Math.floor(y/CH),Math.floor(x/CW),chh,GOLD[cl((.45+.55*s)*dim)*63|0])}}}
+  if(o>=3.25)for(const[r,c,ch,col0,tr]of TC){if(o<tr)continue;const age=o-tr;let col=col0;
+    if(age<.35)col=mx(col,[1,1,1],cl(1-age*3));else if(ch=='@'&&((c*.07-t*1.2)%1+1)%1<.06)col=mx(col,[1,1,1],.6);set(r,c,ch,col)}
+  // tap ripple
+  if(q>=0&&q<.5){const Rr=.09*U*ez(q/.5),fade=1-q/.5;
+    for(let r=Math.max(0,Math.floor((tapY-Rr)/CH)-1);r<=Math.min(ROWS-1,Math.floor((tapY+Rr)/CH)+1);r++)
+      for(let c=Math.max(0,Math.floor((tapX-Rr*2)/CW)-1);c<=Math.min(COLS-1,Math.floor((tapX+Rr*2)/CW)+1);c++){
+        const d=Math.hypot(((c+.5)*CW-tapX)/2,(r+.5)*CH-tapY);if(Math.abs(d-Rr*.8)<.55*CH)set(r,c,'o',sc([1,.9,.7],fade))}}
+  // draw
+  X.fillStyle='#020205';X.fillRect(0,0,W,innerHeight);X.font='bold '+(CW*1.7)+'px ui-monospace,Menlo,Consolas,monospace';
+  X.textAlign='center';X.textBaseline='middle';
+  for(let i=0;i<g.length;i++){const v=g[i];if(!v||v[0]==' ')continue;const c=v[1];
+    X.fillStyle='rgb('+(cl(c[0])*255|0)+','+(cl(c[1])*255|0)+','+(cl(c[2])*255|0)+')';
+    X.fillText(v[0],(i%COLS+.5)*CW,(Math.floor(i/COLS)+.5)*CH)}
+}
+let last=0;
+function loop(){const t=performance.now()/1000-t0,dt=cl(t-last,0,.05);last=t;frame(t,dt);requestAnimationFrame(loop)}
+function reset(){tapT=null;burst=false;nfw=1.75;parts.length=0;rockets.length=0;t0=performance.now()/1000;last=0;hint.style.display=''}
+cv.addEventListener('pointerdown',e=>{const t=performance.now()/1000-t0;
+  if(tapT===null){if(t>1.4){tapT=t;tapX=e.clientX;tapY=e.clientY;hint.style.display='none'}}
+  else if(t-tapT>10)reset()});
+addEventListener('resize',build);
+build();loop();
+</script>
+</body>
+</html>
